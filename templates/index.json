@@ -276,10 +276,23 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "product_carousel_new_arrivals": {
+      "type": "product-carousel",
+      "settings": {
+        "heading": "New arrivals",
+        "collection": "new-arrivals",
+        "products_to_show": 12,
+        "show_view_all": true,
+        "columns_desktop": 4,
+        "columns_mobile": "1",
+        "image_ratio": "square"
+      }
     }
   },
   "order": [
     "hero_jVaWmY",
+    "product_carousel_new_arrivals",
     "product_list_fa6P9H"
   ]
 }

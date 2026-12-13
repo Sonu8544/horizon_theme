@@ -9,9 +9,13 @@
   --pc-peek: 24px;
   --pc-cols: var(--pc-cols-mobile, 1);
 
-  background-color: var(--pc-bg);
   color: var(--pc-text);
   padding-block: var(--pc-padding-top) var(--pc-padding-bottom);
+}
+
+/* Horizon sets `.shopify-section :is(.section) { background: transparent }` (3 classes), so match its weight. */
+.shopify-section.shopify-section--product-carousel .product-carousel-section {
+  background-color: var(--pc-bg);
 }
 
 @media screen and (min-width: 750px) {

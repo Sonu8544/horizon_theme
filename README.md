@@ -115,6 +115,7 @@ Without JS it still adds to the cart, and the carousel can still be scrolled.
 
 ## Challenges
 
+- **Horizon section background.** Horizon resets `.shopify-section :is(.section) { background: transparent }` (3 classes), which hid the grey background on the live store. The carousel background selector now matches that weight.
 - **Hidden text leaking out of the scroller.** Screen-reader-only spans (`position: absolute`)
   inside off-screen slides made the whole page scroll sideways. Fixed with
   `position: relative` on each slide.
@@ -135,7 +136,8 @@ Without JS it still adds to the cart, and the carousel can still be scrolled.
 | A11y | Focus to "Continue shopping", Esc closes, focus returns to trigger, page scroll locked while open | ✅ |
 | CLS | `layout-shift` observer on load | ✅ 0 |
 | Lint | `shopify theme check` | ✅ 0 offenses |
-| Live store | Theme editor: add / move / remove section, change collection, two carousels on one page; empty collection; sold-out; multi-variant; Safari iOS / Chrome Android; Lighthouse | ⏳ to do on the store |
+| Live store (sonukumar-com, Horizon via `shopify theme dev`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp; no-image placeholder | ✅ |
+| Still to check | Theme editor drag / move between templates, two carousels on one page, real iOS Safari / Android Chrome, Lighthouse on the store | ⏳ |
 
 ## What I would do next
 
