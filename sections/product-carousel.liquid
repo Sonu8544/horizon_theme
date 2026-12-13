@@ -1,0 +1,365 @@
+{%- comment -%}
+  Product carousel (Chalhoub assessment)
+  - Title + collection are editable in the theme editor.
+  - No `enabled_on` / `disabled_on`, so it can be added to any JSON template.
+  - All slides are rendered on the server and the layout is pure CSS
+    (grid + scroll-snap), so nothing moves when the JS loads (no CLS).
+  - JS (`product-carousel.js`) only adds arrows / dots behaviour and AJAX add to cart.
+{%- endcomment -%}
+
+{%- liquid
+  assign carousel_collection = section.settings.collection
+  assign max_items = section.settings.products_to_show
+  assign columns_desktop = section.settings.columns_desktop
+  assign columns_mobile = section.settings.columns_mobile | plus: 0
+
+  assign tablet_columns = columns_desktop
+  if tablet_columns > 3
+    assign tablet_columns = 3
+  endif
+
+  if carousel_collection != blank and carousel_collection.products_count > 0
+    assign has_products = true
+    assign slide_count = carousel_collection.products_count
+    if slide_count > max_items
+      assign slide_count = max_items
+    endif
+  else
+    assign has_products = false
+    assign slide_count = max_items
+    if slide_count > 8
+      assign slide_count = 8
+    endif
+  endif
+
+  case section.settings.image_ratio
+    when 'portrait'
+      assign image_ratio = '4 / 5'
+    when 'landscape'
+      assign image_ratio = '4 / 3'
+    else
+      assign image_ratio = '1 / 1'
+  endcase
+
+  # Images in the first sections of the page may be in the first viewport: load them eagerly.
+  if section.index > 2
+    assign lazy_after = 0
+  else
+    assign lazy_after = columns_desktop
+  endif
+
+  assign heading_id = 'ProductCarouselHeading-' | append: section.id
+  assign track_id = 'ProductCarouselTrack-' | append: section.id
+-%}
+
+{{ 'product-carousel.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-carousel.js' | asset_url }}" type="module"></script>
+
+<div
+  class="product-carousel-section section section--{{ section.settings.section_width }}"
+  style="
+    --pc-bg: {{ section.settings.background }};
+    --pc-card-bg: {{ section.settings.card_background }};
+    --pc-text: {{ section.settings.text_color }};
+    --pc-price: {{ section.settings.price_color }};
+    --pc-button-bg: {{ section.settings.button_background }};
+    --pc-button-text: {{ section.settings.button_text }};
+    --pc-cols-desktop: {{ columns_desktop }};
+    --pc-cols-tablet: {{ tablet_columns }};
+    --pc-cols-mobile: {{ columns_mobile }};
+    --pc-image-ratio: {{ image_ratio }};
+    --pc-padding-top: {{ section.settings.padding_top }}px;
+    --pc-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <product-carousel class="product-carousel" data-section-id="{{ section.id }}">
+    <div class="product-carousel__header">
+      {%- if section.settings.heading != blank -%}
+        <h2 id="{{ heading_id }}" class="product-carousel__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.show_view_all and carousel_collection != blank -%}
+        <a class="product-carousel__view-all" href="{{ carousel_collection.url }}">
+          {%- if section.settings.view_all_label != blank -%}
+            {{- section.settings.view_all_label | escape -}}
+          {%- else -%}
+            {{- 'product_carousel.view_all' | t -}}
+          {%- endif -%}
+          <span class="visually-hidden">: {{ carousel_collection.title | escape }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div
+      class="product-carousel__viewport"
+      role="region"
+      aria-roledescription="{{ 'product_carousel.carousel' | t }}"
+      {% if section.settings.heading != blank %}
+        aria-labelledby="{{ heading_id }}"
+      {% else %}
+        aria-label="{{ 'product_carousel.carousel' | t }}"
+      {% endif %}
+    >
+      <button
+        type="button"
+        class="product-carousel__arrow product-carousel__arrow--prev"
+        aria-label="{{ 'product_carousel.previous' | t }}"
+        aria-controls="{{ track_id }}"
+        data-carousel-prev
+        disabled
+      >
+        <span class="svg-wrapper" aria-hidden="true">{{ 'icon-chevron-left.svg' | inline_asset_content }}</span>
+      </button>
+
+      <div
+        id="{{ track_id }}"
+        class="product-carousel__track"
+        data-carousel-track
+      >
+        {%- if has_products -%}
+          {%- for product in carousel_collection.products limit: max_items -%}
+            <div
+              class="product-carousel__slide"
+              role="group"
+              aria-roledescription="{{ 'product_carousel.slide' | t }}"
+              aria-label="{{ 'product_carousel.slide_position' | t: index: forloop.index, count: slide_count }}"
+              data-carousel-slide
+            >
+              {%- liquid
+                if forloop.index > lazy_after
+                  assign loading = 'lazy'
+                else
+                  assign loading = 'eager'
+                endif
+                render 'product-carousel-card', product: product, loading: loading, section_id: section.id
+              -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..slide_count) -%}
+            <div
+              class="product-carousel__slide"
+              role="group"
+              aria-roledescription="{{ 'product_carousel.slide' | t }}"
+              aria-label="{{ 'product_carousel.slide_position' | t: index: forloop.index, count: slide_count }}"
+              data-carousel-slide
+            >
+              {%- render 'product-carousel-card', product: null, placeholder_index: i -%}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      <button
+        type="button"
+        class="product-carousel__arrow product-carousel__arrow--next"
+        aria-label="{{ 'product_carousel.next' | t }}"
+        aria-controls="{{ track_id }}"
+        data-carousel-next
+        {% if slide_count <= columns_mobile %}
+          disabled
+        {% endif %}
+      >
+        <span class="svg-wrapper" aria-hidden="true">{{ 'icon-chevron-right.svg' | inline_asset_content }}</span>
+      </button>
+    </div>
+
+    {%- comment -%} Dots are visible on mobile only (CSS). Space is reserved so nothing jumps. {%- endcomment -%}
+    <div class="product-carousel__dots" data-carousel-dots>
+      {%- for i in (1..slide_count) -%}
+        <button
+          type="button"
+          class="product-carousel__dot"
+          aria-label="{{ 'product_carousel.go_to_slide' | t: index: i }}"
+          aria-controls="{{ track_id }}"
+          {% if forloop.first %}
+            aria-current="true"
+          {% endif %}
+          data-carousel-dot="{{ forloop.index0 }}"
+        ></button>
+      {%- endfor -%}
+    </div>
+  </product-carousel>
+</div>
+
+{% schema %}
+{
+  "name": "t:product_carousel.name",
+  "tag": "section",
+  "class": "shopify-section--product-carousel",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:product_carousel.settings.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:product_carousel.settings.heading",
+      "default": "New arrivals"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:product_carousel.settings.collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:product_carousel.settings.products_to_show",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:product_carousel.settings.show_view_all",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:product_carousel.settings.view_all_label",
+      "info": "t:product_carousel.settings.view_all_label_info",
+      "visible_if": "{{ section.settings.show_view_all }}"
+    },
+    {
+      "type": "header",
+      "content": "t:product_carousel.settings.layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:product_carousel.settings.columns_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:product_carousel.settings.columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:product_carousel.settings.columns_mobile_one"
+        },
+        {
+          "value": "2",
+          "label": "t:product_carousel.settings.columns_mobile_two"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:product_carousel.settings.image_ratio",
+      "options": [
+        {
+          "value": "square",
+          "label": "t:product_carousel.settings.image_ratio_square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:product_carousel.settings.image_ratio_portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "t:product_carousel.settings.image_ratio_landscape"
+        }
+      ],
+      "default": "square"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:product_carousel.settings.section_width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:product_carousel.settings.section_width_page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:product_carousel.settings.section_width_full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "header",
+      "content": "t:product_carousel.settings.colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "t:product_carousel.settings.background",
+      "default": "#EFEFEF"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "t:product_carousel.settings.card_background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:product_carousel.settings.text_color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "t:product_carousel.settings.price_color",
+      "default": "#6B6B6B"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "t:product_carousel.settings.button_background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "t:product_carousel.settings.button_text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "t:product_carousel.settings.spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:product_carousel.settings.padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:product_carousel.settings.padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:product_carousel.name",
+      "category": "t:product_carousel.category"
+    }
+  ]
+}
+{% endschema %}

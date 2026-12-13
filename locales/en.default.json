@@ -8,6 +8,33 @@
  * ------------------------------------------------------------
  */
 {
+  "product_carousel": {
+    "carousel": "carousel",
+    "slide": "slide",
+    "slide_position": "{{ index }} of {{ count }}",
+    "previous": "Previous products",
+    "next": "Next products",
+    "go_to_slide": "Go to product {{ index }}",
+    "view_all": "View all",
+    "add_to_cart": "Add to cart",
+    "select_options": "Select options",
+    "sold_out": "Sold out",
+    "price_from": "From {{ price }}",
+    "placeholder_title": "Product title",
+    "error": "Something went wrong. Please try again.",
+    "modal": {
+      "added_message": "You have added {{ title }} to your shopping cart!",
+      "continue_shopping": "Continue shopping",
+      "go_to_cart": "Go to cart",
+      "close": "Close",
+      "cart_count_label": "Cart:",
+      "item_count": {
+        "one": "{{ count }} item",
+        "other": "{{ count }} items"
+      },
+      "cart_total_label": "Total:"
+    }
+  },
   "accessibility": {
     "account": "Account",
     "active_filters": "Active filters:",

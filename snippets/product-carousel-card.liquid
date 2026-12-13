@@ -1,0 +1,112 @@
+{%- doc -%}
+  Product card used by the product carousel section.
+
+  Button rules:
+  - Single variant + available: "Add to cart" (a real <form>, so it still works without JS).
+  - More than one variant (product.variants.size > 1): "Select options", a link to the product page.
+  - Sold out: disabled "Sold out" button.
+
+  @param {product} [product] - The product. When blank, a placeholder card is rendered.
+  @param {string} [loading] - 'lazy' or 'eager' for the image. Default 'lazy'.
+  @param {string} [section_id] - Section id, used to build unique element ids.
+  @param {number} [placeholder_index] - Placeholder image number when product is blank.
+
+  @example
+  {% render 'product-carousel-card', product: product, loading: 'lazy', section_id: section.id %}
+{%- enddoc -%}
+
+{%- liquid
+  assign image_sizes = '(min-width: 1200px) calc((min(100vw, 1400px) - 160px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), 80vw'
+-%}
+
+{%- if product != blank -%}
+  {%- liquid
+    assign variant = product.selected_or_first_available_variant
+    assign title_id = 'ProductCarouselTitle-' | append: section_id | append: '-' | append: product.id
+    assign media = product.featured_media
+  -%}
+  <article class="pc-card" aria-labelledby="{{ title_id }}">
+    <a class="pc-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      {%- if media != blank -%}
+        {{
+          media
+          | image_url: width: 800
+          | image_tag:
+            loading: loading,
+            widths: '240, 360, 480, 640, 800',
+            sizes: image_sizes,
+            alt: media.alt,
+            class: 'pc-card__image'
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'pc-card__image pc-card__image--placeholder' }}
+      {%- endif -%}
+    </a>
+
+    <h3 class="pc-card__title" id="{{ title_id }}">
+      <a class="pc-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+
+    <div class="pc-card__price">
+      {%- if product.price_varies -%}
+        {%- assign price_min = product.price_min | money -%}
+        {{- 'product_carousel.price_from' | t: price: price_min -}}
+      {%- else -%}
+        {{- variant.price | money -}}
+      {%- endif -%}
+    </div>
+
+    <div class="pc-card__actions">
+      {%- if product.variants.size > 1 -%}
+        <a class="pc-card__button" href="{{ product.url }}">
+          {{- 'product_carousel.select_options' | t -}}
+          <span class="visually-hidden">: {{ product.title | escape }}</span>
+        </a>
+      {%- elsif product.available -%}
+        <form
+          method="post"
+          action="{{ routes.cart_add_url }}"
+          class="pc-card__form"
+          data-carousel-add-form
+          data-product-title="{{ product.title | escape }}"
+          data-product-price="{{ variant.price | money | strip_html | escape }}"
+          data-product-image="{% if media != blank %}{{ media | image_url: width: 240 }}{% endif %}"
+          data-product-image-alt="{{ media.alt | default: product.title | escape }}"
+        >
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="pc-card__button">
+            <span class="pc-card__button-label">{{- 'product_carousel.add_to_cart' | t -}}</span>
+            <span class="visually-hidden">: {{ product.title | escape }}</span>
+          </button>
+          <p
+            class="pc-card__error"
+            role="alert"
+            hidden
+            data-carousel-error
+            data-fallback="{{ 'product_carousel.error' | t | escape }}"
+          ></p>
+        </form>
+      {%- else -%}
+        <button type="button" class="pc-card__button" disabled>
+          {{- 'product_carousel.sold_out' | t -}}
+        </button>
+      {%- endif -%}
+    </div>
+  </article>
+{%- else -%}
+  {%- liquid
+    assign placeholder_number = placeholder_index | default: 1 | minus: 1 | modulo: 6 | plus: 1
+    assign placeholder_name = 'product-' | append: placeholder_number
+  -%}
+  <article class="pc-card pc-card--placeholder">
+    <div class="pc-card__media">
+      {{ placeholder_name | placeholder_svg_tag: 'pc-card__image pc-card__image--placeholder' }}
+    </div>
+    <h3 class="pc-card__title">{{ 'product_carousel.placeholder_title' | t }}</h3>
+    <div class="pc-card__price">{{ 1999 | money }}</div>
+    <div class="pc-card__actions">
+      <button type="button" class="pc-card__button" disabled>{{ 'product_carousel.add_to_cart' | t }}</button>
+    </div>
+  </article>
+{%- endif -%}
