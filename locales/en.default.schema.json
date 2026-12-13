@@ -8,6 +8,42 @@
  * ------------------------------------------------------------
  */
 {
+  "product_carousel": {
+    "name": "Product carousel",
+    "category": "Products",
+    "summary_name": "Cart added summary",
+    "settings": {
+      "content": "Content",
+      "heading": "Heading",
+      "collection": "Collection",
+      "products_to_show": "Products to show",
+      "show_view_all": "Show \"View all\" button",
+      "view_all_label": "\"View all\" label",
+      "view_all_label_info": "Leave empty to use the default translation.",
+      "layout": "Layout",
+      "columns_desktop": "Products per row on desktop",
+      "columns_mobile": "Products per row on mobile",
+      "columns_mobile_one": "1",
+      "columns_mobile_two": "2",
+      "image_ratio": "Image ratio",
+      "image_ratio_square": "Square",
+      "image_ratio_portrait": "Portrait",
+      "image_ratio_landscape": "Landscape",
+      "section_width": "Width",
+      "section_width_page": "Page",
+      "section_width_full": "Full",
+      "colors": "Colors",
+      "background": "Background",
+      "card_background": "Card background",
+      "text_color": "Text",
+      "price_color": "Price",
+      "button_background": "Button background",
+      "button_text": "Button text",
+      "spacing": "Spacing",
+      "padding_top": "Top padding",
+      "padding_bottom": "Bottom padding"
+    }
+  },
   "categories": {
     "banners": "Banners",
     // Category for fundamental content blocks (text, images, buttons)

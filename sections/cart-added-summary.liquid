@@ -1,0 +1,13 @@
+{%- comment -%}
+  Not added in the theme editor (no presets). Only fetched through the
+  Section Rendering API (`sections: 'cart-added-summary'` on /cart/add.js),
+  so the modal gets the fresh cart count + total in the same request.
+{%- endcomment -%}
+{%- render 'cart-added-summary' -%}
+
+{% schema %}
+{
+  "name": "t:product_carousel.summary_name",
+  "settings": []
+}
+{% endschema %}

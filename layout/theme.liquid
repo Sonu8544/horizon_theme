@@ -158,5 +158,8 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+
+    {%- comment -%} Product carousel: one shared "added to cart" modal per page. {%- endcomment -%}
+    {% render 'cart-added-modal' %}
   </body>
 </html>

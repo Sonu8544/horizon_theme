@@ -1,0 +1,14 @@
+{%- doc -%}
+  Cart count + cart total for the "added to cart" modal.
+  Money is formatted by Liquid (`money`), so it always matches the store format and currency.
+{%- enddoc -%}
+<dl class="cart-added-modal__summary">
+  <div>
+    <dt>{{ 'product_carousel.modal.cart_count_label' | t }}</dt>
+    <dd data-cart-added-count>{{ 'product_carousel.modal.item_count' | t: count: cart.item_count }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'product_carousel.modal.cart_total_label' | t }}</dt>
+    <dd data-cart-added-total>{{ cart.total_price | money }}</dd>
+  </div>
+</dl>

@@ -1,0 +1,17 @@
+# Theme Check config (run: shopify theme check)
+extends: theme-check:recommended
+
+# Stock Horizon 4.5 uses the new `applicable_disclosures` filter, which
+# Shopify CLI 3.x / 4.6 does not know yet. These two files are untouched
+# Horizon files, so the false positive is ignored here only.
+UnknownFilter:
+  ignore:
+    - blocks/disclosures.liquid
+    - snippets/cart-disclosure-tooltip.liquid
+
+# New strings for the product carousel are added in English only
+# (en.default.json / en.default.schema.json). Shopify falls back to the
+# default locale at runtime, so missing keys in the other 80 locale files
+# are expected here.
+MatchingTranslations:
+  enabled: false
