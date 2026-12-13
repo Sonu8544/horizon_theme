@@ -1,0 +1,59 @@
+{%- doc -%}
+  "Added to cart" modal used by the product carousel.
+  Rendered once in layout/theme.liquid, so two carousels on one page share one modal.
+  Native <dialog> + showModal(): focus stays inside, Esc closes, the page behind is inert.
+  Filled and opened by assets/product-carousel.js.
+{%- enddoc -%}
+<cart-added-modal data-message-template="{{ 'product_carousel.modal.added_message' | t: title: '[title]' | escape }}">
+  <dialog
+    class="cart-added-modal"
+    aria-labelledby="CartAddedModalMessage"
+    aria-describedby="CartAddedModalSummary"
+    data-cart-added-dialog
+  >
+    <div class="cart-added-modal__inner">
+      <button
+        type="button"
+        class="cart-added-modal__close"
+        aria-label="{{ 'product_carousel.modal.close' | t }}"
+        data-cart-added-close
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+
+      <div class="cart-added-modal__product">
+        <img
+          class="cart-added-modal__image"
+          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+          alt=""
+          width="80"
+          height="80"
+          hidden
+          data-cart-added-image
+        >
+        <div>
+          <p class="cart-added-modal__message" id="CartAddedModalMessage" data-cart-added-message></p>
+          <p class="cart-added-modal__price" data-cart-added-price></p>
+        </div>
+      </div>
+
+      <div id="CartAddedModalSummary" data-cart-added-summary>
+        {%- render 'cart-added-summary' -%}
+      </div>
+
+      <div class="cart-added-modal__actions">
+        <button
+          type="button"
+          class="cart-added-modal__button cart-added-modal__button--continue"
+          data-cart-added-close
+          autofocus
+        >
+          {{- 'product_carousel.modal.continue_shopping' | t -}}
+        </button>
+        <a class="cart-added-modal__button cart-added-modal__button--cart" href="{{ routes.cart_url }}">
+          {{- 'product_carousel.modal.go_to_cart' | t -}}
+        </a>
+      </div>
+    </div>
+  </dialog>
+</cart-added-modal>
