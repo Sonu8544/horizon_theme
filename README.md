@@ -5,8 +5,28 @@ A customizable product carousel section for the Shopify **Horizon** theme, with 
 [chalhoub-engineering/shopify-developer](https://github.com/chalhoub-engineering/shopify-developer).
 
 - **Store:** https://sonukumar-com.myshopify.com (storefront password: `sonukumar`)
-- **Live theme:** `horizon_theme/master` (connected to the `master` branch of this repo)
+- **Live theme:** `horizon_theme/test-guide`, synced from the `test-guide` branch of this repo
+- **Repository:** public, so it can be cloned and read without an invite
 - **Theme:** Horizon 4.5.0 + the files listed below
+
+## Reviewer access
+
+| What you want to check | Access needed | How |
+|---|---|---|
+| Storefront: carousel, add to cart, modal, cart bubble, responsive, CLS | Storefront password only | Open https://sonukumar-com.myshopify.com and enter `sonukumar` |
+| Theme editor: change title / collection, move the section between templates | Staff account on the store | Send your email to the author; you get an invite from Shopify (Settings → Users → Add staff, permission **Online Store → Themes**) |
+| Code and history | None | Browse or clone this repository |
+| Run it on your own store | Your own dev store + Shopify CLI | See [How to run](#how-to-run) |
+
+## Branches
+
+| Branch | Purpose |
+|---|---|
+| `test-guide` | **Default branch**: all steps merged, plus the step-by-step test guide and reviewer access. The live theme `horizon_theme/test-guide` syncs from it |
+| `step-1/carousel-section` | Section, schema and product card |
+| `step-2/slider-and-cart-js` | Arrows, mobile dots and AJAX add to cart |
+| `step-3/add-to-cart-modal` | Added-to-cart modal, cart count and total, header bubble |
+| `step-4/readme` | README: approach, assumptions, challenges |
 
 ## How to run
 
@@ -41,7 +61,9 @@ The collection has 13 products and the section shows 12 (setting "Products to sh
 
 ### 1. Theme editor: title and collection
 
-1. Admin → **Online Store → Themes → Customize** on `horizon_theme/master`.
+Needs a staff account (see [Reviewer access](#reviewer-access)).
+
+1. Admin → **Online Store → Themes → Customize** on `horizon_theme/test-guide`.
 2. Click the **Product carousel** section on the home page.
 3. Change **Heading** (for example "Best sellers"): the preview updates.
 4. Change **Collection** to another collection: other products appear.
@@ -226,7 +248,7 @@ Without JS it still adds to the cart, and the carousel can still be scrolled.
 | A11y | Focus to "Continue shopping", Esc closes, focus returns to trigger, page scroll locked while open | ✅ |
 | CLS | `layout-shift` observer on load (harness and live store, 375px and 1024px) | ✅ 0 from the carousel (the only shift, 0.004, is Horizon's footer email section) |
 | Lint | `shopify theme check` | ✅ 0 offenses |
-| Live store (sonukumar-com, published `horizon_theme/master`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp | ✅ |
+| Live store (sonukumar-com, published `horizon_theme/test-guide`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp | ✅ |
 | Still to check | Theme editor drag / move between templates, two carousels on one page, real iOS Safari / Android Chrome, Lighthouse on the store | ⏳ |
 
 ## What I would do next
