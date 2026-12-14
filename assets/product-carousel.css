@@ -169,6 +169,8 @@ product-carousel {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  /* Always reserve two lines, so prices and buttons line up across cards. */
+  min-height: calc(2 * 1.3em);
 }
 
 .pc-card__link {
@@ -178,6 +180,17 @@ product-carousel {
 
 .pc-card__link:hover {
   text-decoration: underline;
+}
+
+/* The clamped title clips an outline on the link, so the focus ring goes on the card instead. */
+.product-carousel .pc-card__link:focus-visible {
+  outline: none;
+  text-decoration: underline;
+}
+
+.pc-card:has(.pc-card__link:focus-visible) {
+  outline: 2px solid var(--pc-text);
+  outline-offset: -2px;
 }
 
 .pc-card__price {
@@ -241,40 +254,47 @@ product-carousel {
   position: absolute;
   z-index: 1;
   top: 50%;
+  --pc-arrow-size: 36px;
+
   display: grid;
   place-items: center;
-  width: var(--pc-peek);
-  height: 64px;
+  width: var(--pc-arrow-size);
+  height: var(--pc-arrow-size);
   padding: 0;
   border: 0;
-  background: transparent;
-  color: #555;
+  border-radius: 50%;
+  /* A solid circle keeps the arrow readable over the peeking card behind it. */
+  background-color: var(--pc-card-bg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  color: var(--pc-text);
   cursor: pointer;
   transform: translateY(-50%);
-  transition: opacity 0.2s, color 0.2s;
+  transition: opacity 0.2s, box-shadow 0.2s;
 }
 
+/* Centred in the side gutter (the peek area). */
 .product-carousel__arrow--prev {
-  inset-inline-start: 0;
+  inset-inline-start: calc((var(--pc-peek) - var(--pc-arrow-size)) / 2);
 }
 
 .product-carousel__arrow--next {
-  inset-inline-end: 0;
+  inset-inline-end: calc((var(--pc-peek) - var(--pc-arrow-size)) / 2);
 }
 
 .product-carousel__arrow:hover:not(:disabled) {
-  color: #000;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.3);
 }
 
 .product-carousel__arrow:disabled {
-  opacity: 0.3;
+  opacity: 0.35;
+  box-shadow: none;
   cursor: default;
 }
 
 .product-carousel__arrow .svg-wrapper {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .product-carousel__arrow svg {
