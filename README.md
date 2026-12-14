@@ -115,6 +115,8 @@ Without JS it still adds to the cart, and the carousel can still be scrolled.
 
 ## Challenges
 
+- **Last cards not reachable.** Card widths are fractional, so the last snap point ended up 2px past the maximum scroll and "next" got stuck one card early. Arrows now scroll to positions measured from the real layout (capped at the end), the last slide also snaps to the end, and fast repeated clicks count from the target card.
+- **Scroll lock in Horizon.** Horizon scrolls the page inside `.page-wrapper` (`html` is always `overflow: hidden`), so the modal locks scroll with a class that covers `html`, `body` and `.page-wrapper`.
 - **Horizon section background.** Horizon resets `.shopify-section :is(.section) { background: transparent }` (3 classes), which hid the grey background on the live store. The carousel background selector now matches that weight.
 - **Hidden text leaking out of the scroller.** Screen-reader-only spans (`position: absolute`)
   inside off-screen slides made the whole page scroll sideways. Fixed with
@@ -134,9 +136,9 @@ Without JS it still adds to the cart, and the carousel can still be scrolled.
 | Cart | Single variant → modal with image, title, price, count, total; bubble updates; 2nd add updates totals | ✅ (mocked cart API) |
 | Errors | 422 (quantity limit) → message under the button, no modal, bubble re-synced | ✅ (mocked) |
 | A11y | Focus to "Continue shopping", Esc closes, focus returns to trigger, page scroll locked while open | ✅ |
-| CLS | `layout-shift` observer on load | ✅ 0 |
+| CLS | `layout-shift` observer on load (harness and live store, 375px and 1024px) | ✅ 0 from the carousel (the only shift, 0.004, is Horizon's footer email section) |
 | Lint | `shopify theme check` | ✅ 0 offenses |
-| Live store (sonukumar-com, Horizon via `shopify theme dev`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp; no-image placeholder | ✅ |
+| Live store (sonukumar-com, Horizon via `shopify theme dev`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp | ✅ |
 | Still to check | Theme editor drag / move between templates, two carousels on one page, real iOS Safari / Android Chrome, Lighthouse on the store | ⏳ |
 
 ## What I would do next
