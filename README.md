@@ -4,7 +4,8 @@ A customizable product carousel section for the Shopify **Horizon** theme, with 
 "Add to cart" modal, matching the reference recording in
 [chalhoub-engineering/shopify-developer](https://github.com/chalhoub-engineering/shopify-developer).
 
-- **Store:** `<store-url>` (password: shared separately)
+- **Store:** https://sonukumar-com.myshopify.com (storefront password: `sonukumar`)
+- **Live theme:** `horizon_theme/master` (connected to the `master` branch of this repo)
 - **Theme:** Horizon 4.5.0 + the files listed below
 
 ## How to run
@@ -19,6 +20,93 @@ shopify theme push --store <your-store>.myshopify.com --unpublished   # upload a
 
 Then in the theme editor: **Add section → Product carousel**, pick a collection and set the heading.
 
+## How to test (step by step)
+
+Open https://sonukumar-com.myshopify.com and enter the store password **`sonukumar`**. The home page shows
+only the header, the **New Arrivals** carousel and the footer. Start with an empty cart: the
+cart icon in the header has no number.
+
+### Test products (collection "New Arrivals", handle `new-arrivals`)
+
+| Product | What it tests | Expected button |
+|---|---|---|
+| Beanie, Frontpack, Canvas Sneakers, Soft Cotton Hoodie – Clay / Ocean | Single variant, in stock | ADD TO CART |
+| Half Zip, Men's T-shirt, Women's Crewneck | Several variants | SELECT OPTIONS |
+| Sweatpants | Several variants with different prices | SELECT OPTIONS, price "From Rs. 1,599.00" |
+| Puffer Jacket | Sold out | SOLD OUT (disabled) |
+| Leggings (only 2 in stock) | Stock limit error | ADD TO CART, error on the 3rd add |
+| Soft Cotton Hoodie in Violet – Relaxed Fit… | Very long title | Title cut to 2 lines with "…" |
+
+The collection has 13 products and the section shows 12 (setting "Products to show").
+
+### 1. Theme editor: title and collection
+
+1. Admin → **Online Store → Themes → Customize** on `horizon_theme/master`.
+2. Click the **Product carousel** section on the home page.
+3. Change **Heading** (for example "Best sellers"): the preview updates.
+4. Change **Collection** to another collection: other products appear.
+5. Also available: products to show, "View all" button, columns (desktop / mobile),
+   image ratio, colors and padding.
+
+### 2. Move between templates and pages
+
+1. In the editor, open a product page (top dropdown → **Products → Default product**).
+2. **Add section → Product carousel**, pick a collection.
+3. Drag the section up or down. It also works on collection, page and cart templates.
+4. Two carousels can be on the same page; they work independently.
+
+### 3. Responsive layout, arrows and dots
+
+| Screen | Cards visible | Arrows | Dots |
+|---|---|---|---|
+| Desktop (≥ 990px) | 4 + a peek of the next | Yes | No |
+| Tablet (750–989px) | 3 + peek | Yes | No |
+| Mobile (< 750px) | 1 + peek | Yes | Yes |
+
+1. Desktop: the **‹** arrow is faded at the start. Click **›**: the carousel moves one card.
+2. Keep clicking **›** until the last card: **›** becomes faded and stops.
+3. Mobile (browser dev tools, 375px): dots are visible. Tap a dot: that card is shown and
+   its dot turns black. Swipe also works.
+4. All cards have the same height; prices and buttons line up.
+
+### 4. Add to cart → modal
+
+1. Click **ADD TO CART** on **Beanie**. The page does not reload; a modal opens with:
+   - the product image, "You have added Beanie to your shopping cart!", **Rs. 799.00**
+   - **Cart: 1 item** and **Total: Rs. 799.00**
+   - **CONTINUE SHOPPING** (black) and **GO TO CART** (gold)
+2. The page behind the modal cannot scroll.
+3. The cart icon in the header now shows **1**, without a page reload.
+4. Click **CONTINUE SHOPPING**: the modal closes and focus goes back to the Beanie button.
+5. Add **Frontpack**: the modal shows **Cart: 2 items**, **Total: Rs. 2,598.00**, and the
+   header shows **2**.
+6. The modal also closes with **Esc**, the **×** button or a click outside it.
+7. Open it again and click **GO TO CART**: the cart page lists both products.
+
+### 5. Products with several variants
+
+1. Click **SELECT OPTIONS** on **Half Zip**: the product page opens, with the size picker.
+2. No modal opens and nothing is added to the cart.
+
+### 6. Sold out and stock limit
+
+1. **Puffer Jacket** shows a disabled **SOLD OUT** button.
+2. Click **ADD TO CART** on **Leggings** 3 times. The 3rd time no modal opens; a red message
+   under the button says "The maximum quantity of this item is already in your cart."
+
+### 7. No layout shift (CLS)
+
+1. Chrome dev tools → **Lighthouse** (or **Performance** with "Web Vitals") on the home page.
+2. The carousel causes no layout shift: cards, arrows and dots are in place before JS loads.
+
+### 8. Keyboard
+
+1. Press **Tab** through the carousel: arrows, titles and buttons get a visible focus ring.
+2. Press **Enter** on ADD TO CART: the modal opens with focus on CONTINUE SHOPPING.
+   **Tab** stays inside the modal, and **Esc** closes it.
+
+To clear the cart between tests, open `/cart/clear` in the browser.
+
 ## What was built
 
 | Requirement | How |
@@ -26,7 +114,7 @@ Then in the theme editor: **Add section → Product carousel**, pick a collectio
 | Title and collection editable in the theme editor | `heading` and `collection` settings, plus products count, "View all", columns, image ratio, colors, spacing |
 | Can move between templates and pages | No `enabled_on` / `disabled_on`, so it can be added to any JSON template (home, product, collection, page…) |
 | Responsive | CSS grid: desktop 2–6 cards (default 4), tablet up to 3, mobile 1 or 2, with a peek of the next card |
-| Arrows on mobile and desktop | Thin chevrons over the edge peek (as in the recording), disabled at the start / end, hidden if everything fits |
+| Arrows on mobile and desktop | Round buttons centred in the side gutter (readable over the peeking card), disabled at the start / end, hidden if everything fits |
 | Dots on mobile only | Rendered on the server, `display: none` from 750px |
 | Add to cart → modal | Image, title, price, **cart count** and **cart total**, "Continue shopping" and "Go to cart" |
 | Multiple variants → "Select options" | `product.variants.size > 1` renders a link to the product page |
@@ -138,7 +226,7 @@ Without JS it still adds to the cart, and the carousel can still be scrolled.
 | A11y | Focus to "Continue shopping", Esc closes, focus returns to trigger, page scroll locked while open | ✅ |
 | CLS | `layout-shift` observer on load (harness and live store, 375px and 1024px) | ✅ 0 from the carousel (the only shift, 0.004, is Horizon's footer email section) |
 | Lint | `shopify theme check` | ✅ 0 offenses |
-| Live store (sonukumar-com, Horizon via `shopify theme dev`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp | ✅ |
+| Live store (sonukumar-com, published `horizon_theme/master`) | "New Arrivals" collection with 13 test products: single variant → modal + bubble; multi-variant → Select options; sold out; 3rd add of a 2-in-stock item → "maximum quantity" error; long title clamp | ✅ |
 | Still to check | Theme editor drag / move between templates, two carousels on one page, real iOS Safari / Android Chrome, Lighthouse on the store | ⏳ |
 
 ## What I would do next
