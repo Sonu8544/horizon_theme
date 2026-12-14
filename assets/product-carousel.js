@@ -57,6 +57,8 @@ class ProductCarousel extends HTMLElement {
   /** @type {ResizeObserver | undefined} */
   #resizeObserver;
   #frame = 0;
+  /** Slide an arrow / dot is scrolling to, so fast repeated clicks keep counting from it. */
+  #pendingIndex = -1;
 
   connectedCallback() {
     this.track = /** @type {HTMLElement} */ (this.querySelector('[data-carousel-track]'));
@@ -75,6 +77,10 @@ class ProductCarousel extends HTMLElement {
       dot.addEventListener('click', () => this.goTo(Number(dot.dataset.carouselDot)), { signal });
     });
     this.track.addEventListener('scroll', this.#scheduleUpdate, { passive: true, signal });
+    // The user takes over (drag, wheel, touch): forget the arrow target.
+    for (const type of ['pointerdown', 'wheel', 'touchstart']) {
+      this.track.addEventListener(type, () => (this.#pendingIndex = -1), { passive: true, signal });
+    }
     this.addEventListener('submit', this.#onSubmit, { signal });
 
     this.#resizeObserver = new ResizeObserver(this.#scheduleUpdate);
@@ -91,13 +97,8 @@ class ProductCarousel extends HTMLElement {
 
   /* ---------------- Slider ---------------- */
 
-  /** Distance between the start of two slides (card width + gap). */
-  get step() {
-    const [first, second] = this.slides;
-    if (!first) return 1;
-    if (!second) return first.getBoundingClientRect().width || 1;
-    return Math.abs(second.offsetLeft - first.offsetLeft) || 1;
-  }
+  /** Sub-pixel tolerance: card widths are fractional, so positions are never exact. */
+  static TOLERANCE = 4;
 
   /** -1 in right-to-left languages (scrollLeft goes negative), 1 otherwise. */
   get direction() {
@@ -108,21 +109,57 @@ class ProductCarousel extends HTMLElement {
     return Math.max(0, this.track.scrollWidth - this.track.clientWidth);
   }
 
-  get currentIndex() {
-    return Math.round(Math.abs(this.track.scrollLeft) / this.step);
+  get scrollPosition() {
+    return Math.abs(this.track.scrollLeft);
   }
 
-  /** @param {number} delta Number of slides to move (negative = back). */
-  goBy(delta) {
-    this.track.scrollBy({
-      left: delta * this.step * this.direction,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  /**
+   * Scroll position that brings each slide to the start, measured from the real
+   * layout (works for fractional widths and RTL), capped at the end of the track.
+   * @returns {number[]}
+   */
+  get slidePositions() {
+    const first = this.slides[0]?.getBoundingClientRect();
+    if (!first) return [0];
+    const max = this.maxScroll;
+    return this.slides.map((slide) => {
+      const rect = slide.getBoundingClientRect();
+      const offset = this.direction === 1 ? rect.left - first.left : first.right - rect.right;
+      return Math.min(Math.max(0, offset), max);
     });
+  }
+
+  /** Index of the last slide that can still be scrolled to the start. */
+  get lastIndex() {
+    const positions = this.slidePositions;
+    const index = positions.findIndex((position) => position >= this.maxScroll - ProductCarousel.TOLERANCE);
+    return index === -1 ? positions.length - 1 : index;
+  }
+
+  get currentIndex() {
+    const scroll = this.scrollPosition;
+    if (scroll >= this.maxScroll - ProductCarousel.TOLERANCE) return this.lastIndex;
+    let closest = 0;
+    this.slidePositions.forEach((position, index, positions) => {
+      if (Math.abs(position - scroll) < Math.abs(positions[closest] - scroll)) closest = index;
+    });
+    return closest;
   }
 
   /** @param {number} index */
   goTo(index) {
-    this.goBy(index - this.currentIndex);
+    const target = Math.max(0, Math.min(index, this.lastIndex));
+    this.#pendingIndex = target;
+    this.track.scrollTo({
+      left: this.slidePositions[target] * this.direction,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }
+
+  /** @param {number} delta Number of slides to move (negative = back). */
+  goBy(delta) {
+    const from = this.#pendingIndex >= 0 ? this.#pendingIndex : this.currentIndex;
+    this.goTo(from + delta);
   }
 
   #scheduleUpdate = () => {
@@ -131,15 +168,21 @@ class ProductCarousel extends HTMLElement {
   };
 
   #update() {
-    const scroll = Math.abs(this.track.scrollLeft);
+    const scroll = this.scrollPosition;
     const maxScroll = this.maxScroll;
-    const fits = maxScroll <= 1;
-    const atEnd = scroll >= maxScroll - 1;
-    const lastIndex = Math.round(maxScroll / this.step);
-    const current = atEnd ? lastIndex : this.currentIndex;
+    const fits = maxScroll <= ProductCarousel.TOLERANCE;
+    const atStart = scroll <= ProductCarousel.TOLERANCE;
+    const atEnd = scroll >= maxScroll - ProductCarousel.TOLERANCE;
+    const lastIndex = this.lastIndex;
+    const current = this.currentIndex;
+
+    // Arrived at the arrow / dot target: back to reading the real position.
+    if (this.#pendingIndex >= 0 && Math.abs(this.slidePositions[this.#pendingIndex] - scroll) <= ProductCarousel.TOLERANCE) {
+      this.#pendingIndex = -1;
+    }
 
     this.toggleAttribute('data-fits', fits);
-    if (this.prevButton) this.prevButton.disabled = fits || scroll <= 1;
+    if (this.prevButton) this.prevButton.disabled = fits || atStart;
     if (this.nextButton) this.nextButton.disabled = fits || atEnd;
 
     this.dots.forEach((dot, index) => {
@@ -312,7 +355,7 @@ class CartAddedModal extends HTMLElement {
     this.#trigger = trigger;
     if (!this.dialog.open) {
       this.dialog.showModal();
-      document.documentElement.style.overflow = 'hidden';
+      document.documentElement.classList.add('cart-added-modal-open');
     }
   }
 
@@ -328,7 +371,7 @@ class CartAddedModal extends HTMLElement {
   };
 
   #onClose = () => {
-    document.documentElement.style.removeProperty('overflow');
+    document.documentElement.classList.remove('cart-added-modal-open');
     if (this.#trigger?.isConnected) this.#trigger.focus({ preventScroll: true });
     this.#trigger = null;
   };

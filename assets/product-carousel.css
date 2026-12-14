@@ -124,6 +124,11 @@ product-carousel {
   scroll-snap-align: start;
 }
 
+/* The end of the track is a snap point too, so the last cards are reachable (fractional widths). */
+.product-carousel__slide:last-child {
+  scroll-snap-align: end;
+}
+
 /* ---------- Card ---------- */
 
 .pc-card {
@@ -351,6 +356,13 @@ product-carousel[data-fits] .product-carousel__dots {
   background: #fff;
   color: #111;
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
+}
+
+/* Scroll lock while the modal is open. Horizon scrolls inside .page-wrapper, other themes scroll <html>. */
+html.cart-added-modal-open,
+html.cart-added-modal-open body,
+html.cart-added-modal-open .page-wrapper {
+  overflow: hidden;
 }
 
 .cart-added-modal::backdrop {
